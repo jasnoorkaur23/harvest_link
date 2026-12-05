@@ -6,6 +6,7 @@ const authRoutes = require("./routes/auth");
 const donationRoutes = require("./routes/donations");
 const ngoRoutes = require("./routes/ngos");
 const statsRoutes = require("./routes/stats");
+const imageRoutes = require("./routes/images");
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/donations", donationRoutes);
 app.use("/api/ngos", ngoRoutes);
 app.use("/api/stats", statsRoutes);
+app.use("/api/images", imageRoutes);
 
 // static files: uploaded food photos + the front end
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
