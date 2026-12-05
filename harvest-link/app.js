@@ -20,11 +20,18 @@ app.use("/api/stats", statsRoutes);
 
 // static files: uploaded food photos + the front end
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-app.use(express.static(path.join(__dirname, "public")));
+const clientDir = path.join(__dirname, "client", "dist"); // the built React app
+app.use(express.static(clientDir));
 
 // unknown API route
 app.use("/api", function (req, res) {
     res.status(404).json({ message: "API route not found." });
+});
+
+// any other page address (/donor, /ngo ...) gets the React app, so refresh works
+app.use(function (req, res, next) {
+    if (req.method !== "GET") return next();
+    res.sendFile(path.join(clientDir, "index.html"));
 });
 
 // last-resort error handler

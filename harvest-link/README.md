@@ -2,7 +2,7 @@
 
 Evaluation 1 was the front end (HTML / CSS / JS, localStorage). Evaluation 2 adds a real
 backend: **Node.js + Express + MongoDB**, **JWT authentication & role-based authorization**,
-and **Multer** photo uploads. The original UI is kept and now talks to the API with `fetch`.
+and **Multer** photo uploads. The front end is now built with **React** (same design) and talks to the API with **Axios**.
 
 ## Run it
 1. Install Node.js and MongoDB (Community Server / Compass) and make sure MongoDB is running.
@@ -11,6 +11,7 @@ and **Multer** photo uploads. The original UI is kept and now talks to the API w
    npm install
    cp .env.example .env      # (already included) edit JWT_SECRET if you like
    npm run seed              # optional: demo users + sample donations
+   npm run build             # installs and builds the React app
    npm start
    ```
 3. Open http://localhost:3000
@@ -21,14 +22,19 @@ Demo users after `npm run seed` (password `demo123`): `donor@demo.com`, `ngo@dem
 ## Syllabus coverage
 | Topic | Where |
 |---|---|
-| HTML / CSS / JS | `public/index.html`, `public/style.css`, `public/app.js` |
+| JSX / CSS / JS | `client/index.html`, `client/src/` |
 | Node.js | `server.js`, `config/`, `scripts/seed.js` |
 | Express.js | `app.js` (middleware, static files, error handler), `routes/*.js` |
 | Multer | `middleware/upload.js` (disk storage, image-only filter, 2 MB limit), used in `POST /api/donations`; files served from `/uploads` |
 | Authentication | `routes/auth.js` — register / login with bcrypt-hashed passwords, JWT issued, `GET /api/auth/me` |
 | Authorization | `middleware/auth.js` — `protect` (valid token) and `allowRoles(...)` (donor / ngo / volunteer / admin) |
 | MongoDB | Mongoose models in `models/` (User, Ngo, Donation); aggregation pipelines in `routes/stats.js` |
-| React (optional) | not used — front end stays vanilla JS |
+| React components and props | `client/src/components/` (e.g. `DonationCard.jsx`) |
+| useState, forms, events | `LoginForm.jsx`, `RegisterForm.jsx`, `DonationForm.jsx` |
+| useEffect, dependency array | `Hero.jsx`, `pages/NgoPage.jsx` |
+| React Router, layout | `App.jsx`, `components/Layout.jsx`, `ProtectedRoute.jsx` |
+| Context API | `client/src/context/` |
+| Axios, loading and error states | `client/src/api/api.js`, `components/ListState.jsx` |
 
 ## Who can do what
 | Action | Role |
@@ -62,7 +68,7 @@ harvest-link/
 ├── middleware/          auth.js (JWT + roles), upload.js (Multer)
 ├── routes/              auth.js, donations.js, ngos.js, stats.js
 ├── scripts/seed.js      demo data
-├── public/              index.html, style.css, app.js (front end)
+├── client/              React front end (Vite)
 ├── uploads/             uploaded food photos
 └── .env.example
 ```

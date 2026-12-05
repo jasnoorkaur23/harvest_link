@@ -8,7 +8,7 @@ Harvest Link connects people who have surplus food with NGOs that can distribute
 - **Admin** verifies NGOs and manages all listings.
 - **Dashboard** shows live stats: status breakdown, top donors, and food about to expire.
 
-**Tech stack:** HTML, CSS, JavaScript (front end) · Node.js · Express.js · MongoDB (Mongoose) · JWT authentication · bcrypt · Multer (image uploads)
+**Tech stack:** React (Vite, React Router, Context API, Axios), CSS (front end) · Node.js · Express.js · MongoDB (Mongoose) · JWT authentication · bcrypt · Multer (image uploads)
 
 ---
 
@@ -90,9 +90,10 @@ npm run seed
 
 This creates demo accounts and sample donations. It is safe to run more than once.
 
-### 5. Start the server
+### 5. Build the React app and start the server
 
 ```bash
+npm run build
 npm start
 ```
 
@@ -107,7 +108,7 @@ Harvest Link running at http://localhost:3000
 
 Go to **http://localhost:3000** in your browser.
 
-> Don't open `public/index.html` directly or with Live Server — the page only works when served by the Node server.
+> While editing the front end, keep `npm start` running and, in a second terminal, run `cd client` then `npm run dev`. Open the address Vite prints.
 
 ---
 
@@ -182,7 +183,7 @@ harvest-link/
 ├── middleware/          auth.js (JWT + role checks), upload.js (Multer)
 ├── routes/              auth.js, donations.js, ngos.js, stats.js
 ├── scripts/seed.js      Demo data
-├── public/              Front end: index.html, style.css, app.js
+├── client/              React front end (src/pages, src/components, src/context, src/api)
 ├── uploads/             Uploaded food photos
 └── .env.example         Template for environment variables
 ```
@@ -200,7 +201,7 @@ harvest-link/
 | `Server selection timed out` (Atlas) | Add `0.0.0.0/0` under Atlas → Network Access and wait a minute. |
 | `JWT_SECRET is missing` | You haven't created `.env`. Copy `.env.example` to `.env`. |
 | `EADDRINUSE` | Port 3000 is in use. Stop the other server or change `PORT` in `.env`. |
-| Blank page / login not working | Open **http://localhost:3000**, not the HTML file directly. |
+| Blank page / login not working | Run `npm run build`, then `npm start`, and open **http://localhost:3000**. |
 | NGO can't claim food | The admin must verify that NGO first (Admin tab). |
 
 ---
