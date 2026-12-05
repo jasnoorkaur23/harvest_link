@@ -1,8 +1,7 @@
 const express = require("express");
-const fs = require("fs");
-const path = require("path");
 const Donation = require("../models/Donation");
 const Ngo = require("../models/Ngo");
+const Image = require("../models/Image");
 const upload = require("../middleware/upload");
 const { protect, allowRoles } = require("../middleware/auth");
 
@@ -17,10 +16,9 @@ function todayString() {
     return new Date().toISOString().split("T")[0];
 }
 
-function removeImageFile(imagePath) {
-    if (!imagePath) return;
-    const full = path.join(__dirname, "..", imagePath);
-    fs.unlink(full, function () {}); // ignore errors (file may already be gone)
+async function removeImage(imagePath) {
+    if (!imagePath || !imagePath.startsWith("/api/images/")) return;
+    await Image.findByIdAndDelete(imagePath.split("/").pop());
 }
 
 function escapeRegex(text) {
@@ -58,6 +56,7 @@ router.post("/", allowRoles("donor"), function (req, res) {
         if (uploadErr) {
             return res.status(400).json({ message: uploadErr.message });
         }
+        let imagePath = "";
         try {
             const donorName = (req.body.donorName || req.user.name).trim();
             const foodType = (req.body.foodType || "").trim();
@@ -66,7 +65,6 @@ router.post("/", allowRoles("donor"), function (req, res) {
             const expiryDate = req.body.expiryDate || "";
             const pickupLocation = (req.body.pickupLocation || "").trim();
             const pickupTime = req.body.pickupTime || "";
-            const imagePath = req.file ? "/uploads/" + req.file.filename : "";
 
             let error = "";
             if (!donorName || !foodType || !pickupLocation || !expiryDate) {
@@ -77,8 +75,13 @@ router.post("/", allowRoles("donor"), function (req, res) {
                 error = "Expiry date can't be in the past.";
             }
             if (error) {
-                removeImageFile(imagePath);
                 return res.status(400).json({ message: error });
+            }
+
+            // save the photo only after the other fields have passed validation
+            if (req.file) {
+                const image = await Image.create({ data: req.file.buffer, contentType: req.file.mimetype });
+                imagePath = "/api/images/" + image._id;
             }
 
             const donation = await Donation.create({
@@ -94,7 +97,7 @@ router.post("/", allowRoles("donor"), function (req, res) {
             });
             res.status(201).json(donation);
         } catch (err) {
-            removeImageFile(req.file ? "/uploads/" + req.file.filename : "");
+            await removeImage(imagePath);
             res.status(400).json({ message: err.message });
         }
     });
@@ -160,7 +163,7 @@ router.delete("/:id", allowRoles("admin"), async (req, res) => {
         if (!donation) {
             return res.status(404).json({ message: "Donation not found." });
         }
-        removeImageFile(donation.image);
+        await removeImage(donation.image);
         res.json({ message: "Donation removed." });
     } catch (err) {
         res.status(400).json({ message: err.message });
