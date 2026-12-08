@@ -23,7 +23,7 @@ export default function Layout() {
         <Outlet context={{ refreshStats }} />
       </main>
       <footer className="site-footer">
-        <p>Harvest Link — React front end with a Node.js + Express + MongoDB backend, JWT login and Multer uploads.</p>
+        <p>Harvest Link — Rescue food. Feed people. Waste nothing.</p>
       </footer>
     </>
   );

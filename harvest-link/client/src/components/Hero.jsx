@@ -27,7 +27,7 @@ export default function Hero({ version }) {
   return (
     <section className="hero">
       <div className="hero-copy">
-        <p className="eyebrow">React · Node · Express · MongoDB</p>
+        <p className="eyebrow">Food rescue platform</p>
         <h2>Every crate saved is a meal that made it.</h2>
         <p className="quote">{quote}</p>
       </div>
